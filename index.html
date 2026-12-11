@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мой список фильмов</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { background: #f4f6fa; margin: 0; padding: 24px 16px; display: flex; justify-content: center; }
+  .app { max-width: 1000px; width: 100%; }
+  h1 { font-size: 1.8rem; margin: 0 0 20px 0; color: #1e293b; }
+
+  .panel { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,.05); margin-bottom: 20px; }
+  .panel h3 { margin: 0 0 14px 0; font-size: 1rem; color: #334155; }
+
+  .form-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .form-row input, .form-row select, .form-row textarea {
+    padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: .95rem; outline: none;
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15);
+  }
+  .form-row input[type="text"] { flex: 2; min-width: 160px; }
+  .form-row input[type="number"] { width: 100px; flex: 0 0 auto; }
+  .form-row select { flex: 1; min-width: 140px; }
+  .form-row textarea { flex: 1 1 100%; min-height: 70px; resize: vertical; }
+
+  button {
+    background: #6366f1; color: white; border: none; padding: 10px 18px;
+    border-radius: 10px; font-size: .95rem; font-weight: 500; cursor: pointer; transition: background .15s;
+  }
+  button:hover { background: #4f46e5; }
+  button.secondary { background: #e2e8f0; color: #1e293b; }
+  button.secondary:hover { background: #cbd5e1; }
+  button.danger { background: #fee2e2; color: #b91c1c; }
+  button.danger:hover { background: #fecaca; }
+  button.small { padding: 6px 12px; font-size: .85rem; }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+
+  .genre-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px 14px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  .genre-grid label {
+    display: flex; align-items: center; gap: 6px; font-size: .9rem; color: #334155; cursor: pointer;
+    user-select: none;
+  }
+  .genre-grid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #6366f1; cursor: pointer; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px;
+    justify-content: space-between; margin-bottom: 16px;
+    background: white; padding: 16px 18px; border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.05);
+  }
+  .toolbar-group { display: flex; flex-direction: column; gap: 6px; }
+  .toolbar-group label { font-size: .8rem; color: #64748b; font-weight: 500; text-transform: uppercase; letter-spacing: .03em; }
+  .toolbar select {
+    padding: 8px 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: white; font-size: .9rem; min-width: 180px;
+  }
+  .toolbar .checkbox-label {
+    display: flex; align-items: center; gap: 6px; font-size: .9rem; color: #334155; cursor: pointer; user-select: none;
+    padding-bottom: 6px;
+  }
+  .toolbar .checkbox-label input { width: 18px; height: 18px; accent-color: #6366f1; cursor: pointer; }
+
+  .filter-genres {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 4px 12px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    max-height: 140px;
+    overflow-y: auto;
+    min-width: 280px;
+  }
+  .filter-genres label {
+    display: flex; align-items: center; gap: 6px; font-size: .85rem; color: #334155; cursor: pointer;
+    user-select: none;
+  }
+  .filter-genres input[type="checkbox"] { width: 15px; height: 15px; accent-color: #6366f1; cursor: pointer; }
+
+  .reset-btn {
+    background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+    padding: 8px 16px; border-radius: 10px; font-size: .9rem; font-weight: 500; cursor: pointer;
+    transition: background .15s, border-color .15s; align-self: flex-end;
+  }
+  .reset-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
+
+  .movie-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .movie-card {
+    background: white; border-radius: 14px; padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px;
+    border-left: 5px solid #e2e8f0; transition: border-color .15s;
+  }
+  .movie-card.status-together { border-left-color: #a855f7; }
+  .movie-card.status-nekusec  { border-left-color: #ec4899; }
+  .movie-card.status-neketez  { border-left-color: #3b82f6; }
+
+  .movie-main { flex: 2 1 300px; }
+  .movie-title { font-weight: 600; font-size: 1.1rem; color: #0f172a; margin-bottom: 4px; }
+  .movie-meta { font-size: .85rem; color: #64748b; display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+  .movie-note {
+    font-size: .9rem; color: #334155; background: #f8fafc; padding: 8px 12px;
+    border-radius: 8px; margin-top: 6px; white-space: pre-wrap; word-break: break-word;
+  }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .badge {
+    display: inline-block; font-size: .75rem; font-weight: 500;
+    padding: 3px 9px; border-radius: 999px; background: #e0e7ff; color: #3730a3;
+  }
+  .badge.genre { background: #ede9fe; color: #5b21b6; }
+  .badge.type  { background: #dbeafe; color: #1e40af; }
+  .badge.watched-yes { background: #dcfce7; color: #166534; }
+  .badge.watched-no  { background: #f1f5f9; color: #475569; }
+
+  .status-badge { display: inline-block; font-size: .78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; color: white; }
+  .status-badge.together { background: #a855f7; }
+  .status-badge.nekusec  { background: #ec4899; }
+  .status-badge.neketez  { background: #3b82f6; }
+
+  .movie-rating { font-weight: 600; color: #f59e0b; font-size: 1rem; white-space: nowrap; }
+  .movie-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .empty { text-align: center; color: #94a3b8; padding: 40px 0; font-size: .95rem; }
+  .status-msg { text-align: center; color: #64748b; padding: 20px; font-size: .95rem; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,.5);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white; border-radius: 16px; padding: 22px; max-width: 640px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal h3 { margin: 0 0 16px 0; font-size: 1.15rem; color: #0f172a; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🎬 Мой список фильмов</h1>
+
+  <!-- Форма добавления -->
+  <div class="panel">
+    <h3>Добавить фильм</h3>
+    <div class="form-row">
+      <input type="text" id="inputTitle" placeholder="Название *" maxlength="120">
+      <input type="number" id="inputYear" placeholder="Год" min="1888" max="2100">
+      <select id="inputType">
+        <option value="Фильм">Фильм</option>
+        <option value="Сериал">Сериал</option>
+        <option value="Мультфильм">Мультфильм</option>
+        <option value="Мультсериал">Мультсериал</option>
+      </select>
+      <select id="inputRating">
+        <option value="">Оценка</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+        <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+      </select>
+      <select id="inputStatus">
+        <option value="Вместе">Вместе</option>
+        <option value="Некусец">Некусец</option>
+        <option value="Некетец">Некетец</option>
+      </select>
+    </div>
+
+    <div class="form-row" style="margin-bottom:6px;">
+      <strong style="font-size:.9rem;color:#334155;">Жанры (можно несколько):</strong>
+    </div>
+    <div class="genre-grid" id="addGenres"></div>
+
+    <div class="form-row" style="margin-top:12px;">
+      <textarea id="inputNote" placeholder="Заметка (необязательно)"></textarea>
+    </div>
+
+    <div class="form-row" style="align-items:center;">
+      <label class="checkbox-label" style="display:flex;align-items:center;gap:6px;font-size:.9rem;color:#334155;cursor:pointer;">
+        <input type="checkbox" id="inputWatched" style="width:18px;height:18px;accent-color:#6366f1;"> Просмотрено
+      </label>
+      <button id="btnAdd">Добавить фильм</button>
+    </div>
+  </div>
+
+  <!-- Панель фильтров -->
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <label>Сортировать по</label>
+      <select id="sortSelect">
+        <option value="addedDesc">Дата добавления (новые)</option>
+        <option value="addedAsc">Дата добавления (старые)</option>
+        <option value="titleAsc">Название (А → Я)</option>
+        <option value="titleDesc">Название (Я → А)</option>
+        <option value="yearDesc">Год (новые)</option>
+        <option value="yearAsc">Год (старые)</option>
+        <option value="ratingDesc">Оценка (высокие)</option>
+        <option value="ratingAsc">Оценка (низкие)</option>
+      </select>
+    </div>
+
+    <div class="toolbar-group">
+      <label>Тип</label>
+      <select id="filterType">
+        <option value="">Все типы</option>
+        <option value="Фильм">Фильм</option>
+        <option value="Сериал">Сериал</option>
+        <option value="Мультфильм">Мультфильм</option>
+        <option value="Мультсериал">Мультсериал</option>
+      </select>
+    </div>
+
+    <div class="toolbar-group">
+      <label>Жанры (кликом, без Ctrl)</label>
+      <div class="filter-genres" id="filterGenresBox"></div>
+    </div>
+
+    <div class="toolbar-group">
+      <label>Просмотр</label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="filterWatched"> Только просмотренные
+      </label>
+    </div>
+
+    <div class="toolbar-group">
+      <label>Статус</label>
+      <select id="filterStatus">
+        <option value="">Все статусы</option>
+        <option value="Вместе">Вместе</option>
+        <option value="Некусец">Некусец</option>
+        <option value="Некетец">Некетец</option>
+      </select>
+    </div>
+
+    <button class="reset-btn" id="btnResetFilters">Сбросить фильтры</button>
+  </div>
+
+  <!-- Список -->
+  <div id="movieList" class="movie-list">
+    <div class="status-msg">Загрузка данных…</div>
+  </div>
+</div>
+
+<!-- Модальное окно редактирования -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>Редактировать фильм</h3>
+    <div class="form-row">
+      <input type="text" id="editTitle" placeholder="Название *" maxlength="120">
+      <input type="number" id="editYear" placeholder="Год" min="1888" max="2100">
+    </div>
+    <div class="form-row">
+      <select id="editType">
+        <option value="Фильм">Фильм</option>
+        <option value="Сериал">Сериал</option>
+        <option value="Мультфильм">Мультфильм</option>
+        <option value="Мультсериал">Мультсериал</option>
+      </select>
+      <select id="editRating">
+        <option value="">Оценка</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+        <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+      </select>
+      <select id="editStatus">
+        <option value="Вместе">Вместе</option>
+        <option value="Некусец">Некусец</option>
+        <option value="Некетец">Некетец</option>
+      </select>
+    </div>
+    <div class="form-row" style="margin-bottom:6px;">
+      <strong style="font-size:.9rem;color:#334155;">Жанры:</strong>
+    </div>
+    <div class="genre-grid" id="editGenres"></div>
+    <div class="form-row" style="margin-top:12px;">
+      <textarea id="editNote" placeholder="Заметка"></textarea>
+    </div>
+    <div class="form-row">
+      <label class="checkbox-label" style="display:flex;align-items:center;gap:6px;font-size:.9rem;color:#334155;cursor:pointer;">
+        <input type="checkbox" id="editWatched" style="width:18px;height:18px;accent-color:#6366f1;"> Просмотрено
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="secondary" id="btnCancelEdit">Отмена</button>
+      <button id="btnSaveEdit">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Подключение локальной библиотеки supabase -->
+<script src="supabase.js"></script>
+
+<!-- Основной скрипт приложения -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Проверяем, загрузилась ли библиотека
+  if (typeof supabase === 'undefined') {
+    console.error('Критическая ошибка: Библиотека supabase не загрузилась. Проверьте, что файл supabase.js лежит рядом с index.html.');
+    document.getElementById('movieList').innerHTML = '<div class="status-msg" style="color:#b91c1c;">Ошибка: не удалось загрузить библиотеку supabase. Убедитесь, что файл <b>supabase.js</b> находится в той же папке, что и этот файл.</div>';
+    return;
+  }
+
+  /* ============================================================
+     НАСТРОЙКИ SUPABASE
+     ============================================================ */
+  const SUPABASE_URL = 'https://jfzeezxoulhrpeamutpw.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_rIoFHhU_iW40EzOMamaMgQ_2JUon4pM';
+
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  /* ========== Константы ========== */
+  const GENRES = [
+    'Боевик','Приключения','Биография','Комедия','Криминал','Документальный',
+    'Драма','Семейный','Фэнтези','Исторический','Ужасы','Музыкальный','Мюзикл',
+    'Детектив','Мистика','Мелодрама','Научная фантастика','Спорт','Триллер',
+    'Военный','Вестерн','Артхаус'
+  ];
+
+  /* ========== Состояние ========== */
+  let movies = [];
+  let sortMode = 'addedDesc';
+  let filterType = '';
+  let filterGenres = [];
+  let onlyWatched = false;
+  let filterStatus = '';
+  let editingId = null;
+  let isLoading = false;
+
+  /* ========== DOM ========== */
+  const $ = id => document.getElementById(id);
+  const inputTitle = $('inputTitle'), inputYear = $('inputYear'),
+        inputType = $('inputType'), inputRating = $('inputRating'),
+        inputStatus = $('inputStatus'), inputNote = $('inputNote'),
+        inputWatched = $('inputWatched'), addGenresBox = $('addGenres'),
+        btnAdd = $('btnAdd');
+
+  const sortSelect = $('sortSelect'), filterTypeEl = $('filterType'),
+        filterGenresBox = $('filterGenresBox'), filterWatchedEl = $('filterWatched'),
+        filterStatusEl = $('filterStatus'), movieListEl = $('movieList'),
+        btnResetFilters = $('btnResetFilters');
+
+  const editModal = $('editModal'),
+        editTitle = $('editTitle'), editYear = $('editYear'),
+        editType = $('editType'), editRating = $('editRating'),
+        editStatus = $('editStatus'), editNote = $('editNote'),
+        editWatched = $('editWatched'), editGenresBox = $('editGenres'),
+        btnCancelEdit = $('btnCancelEdit'), btnSaveEdit = $('btnSaveEdit');
+
+  /* ========== Утилиты ========== */
+  function escapeHtml(text) {
+    if (!text) return '';
+    return String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                       .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function formatDate(ts) {
+    if (!ts) return '—';
+    return new Date(ts).toLocaleDateString('ru-RU', {day:'2-digit',month:'2-digit',year:'numeric'});
+  }
+  function statusClass(s) {
+    return s === 'Вместе' ? 'together' : s === 'Некусец' ? 'nekusec' : s === 'Некетец' ? 'neketez' : '';
+  }
+
+  /* ========== Загрузка данных из Supabase ========== */
+  async function loadMovies() {
+    isLoading = true;
+    movieListEl.innerHTML = '<div class="status-msg">Загрузка данных…</div>';
+
+    const { data, error } = await supabaseClient
+      .from('movies')
+      .select('*')
+      .order('added_at', { ascending: false });
+
+    isLoading = false;
+
+    if (error) {
+      console.error('Ошибка загрузки:', error.message);
+      movieListEl.innerHTML = `<div class="status-msg" style="color:#b91c1c;">Ошибка загрузки: ${escapeHtml(error.message)}</div>`;
+      return;
+    }
+
+    movies = (data || []).map(m => ({
+      id: m.id,
+      title: m.title,
+      year: m.year,
+      type: m.type,
+      genres: m.genres || [],
+      rating: m.rating,
+      status: m.status,
+      note: m.note || '',
+      watched: !!m.watched,
+      addedAt: m.added_at ? new Date(m.added_at).getTime() : Date.now()
+    }));
+
+    render();
+  }
+
+  /* ========== Жанры: чекбоксы ========== */
+  function buildGenreCheckboxes(container, selected = []) {
+    container.innerHTML = GENRES.map(g => `
+      <label>
+        <input type="checkbox" value="${escapeHtml(g)}" ${selected.includes(g) ? 'checked' : ''}>
+        ${escapeHtml(g)}
+      </label>
+    `).join('');
+  }
+  function getSelectedGenres(container) {
+    return Array.from(container.querySelectorAll('input[type=checkbox]:checked')).map(cb => cb.value);
+  }
+
+  /* ========== Фильтр по жанрам ========== */
+  function buildGenreFilter() {
+    filterGenresBox.innerHTML = GENRES.map(g => `
+      <label>
+        <input type="checkbox" value="${escapeHtml(g)}">
+        ${escapeHtml(g)}
+      </label>
+    `).join('');
+
+    filterGenresBox.querySelectorAll('input[type=checkbox]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        filterGenres = getSelectedGenres(filterGenresBox);
+        render();
+      });
+    });
+  }
+
+  /* ========== Рендер ========== */
+  function render() {
+    if (isLoading) return;
+
+    let list = movies.slice();
+
+    if (filterType) list = list.filter(m => m.type === filterType);
+    if (filterStatus) list = list.filter(m => m.status === filterStatus);
+    if (onlyWatched) list = list.filter(m => m.watched);
+    if (filterGenres.length > 0) {
+      list = list.filter(m => (m.genres || []).some(g => filterGenres.includes(g)));
+    }
+
+    list.sort((a, b) => {
+      switch (sortMode) {
+        case 'titleAsc':   return a.title.localeCompare(b.title, 'ru');
+        case 'titleDesc':  return b.title.localeCompare(a.title, 'ru');
+        case 'yearAsc':    return (a.year ?? 0) - (b.year ?? 0);
+        case 'yearDesc':   return (b.year ?? 0) - (a.year ?? 0);
+        case 'ratingDesc': return (b.rating ?? 0) - (a.rating ?? 0);
+        case 'ratingAsc':  return (a.rating ?? 0) - (b.rating ?? 0);
+        case 'addedAsc':   return a.addedAt - b.addedAt;
+        case 'addedDesc':
+        default:           return b.addedAt - a.addedAt;
+      }
+    });
+
+    if (list.length === 0) {
+      movieListEl.innerHTML = '<div class="empty">Ничего не найдено. Добавьте фильм или измените фильтры.</div>';
+      return;
+    }
+
+    movieListEl.innerHTML = list.map(m => {
+      const sc = statusClass(m.status);
+      const genres = (m.genres || []).map(g => `<span class="badge genre">${escapeHtml(g)}</span>`).join('');
+      const typeBadge = m.type ? `<span class="badge type">${escapeHtml(m.type)}</span>` : '';
+      const watchedBadge = m.watched
+        ? '<span class="badge watched-yes">✔ Просмотрено</span>'
+        : '<span class="badge watched-no">✖ Не просмотрено</span>';
+      const statusBadge = m.status
+        ? `<span class="status-badge ${sc}">${escapeHtml(m.status)}</span>` : '';
+      const rating = m.rating != null ? `★ ${m.rating}/10` : '—';
+
+      return `
+        <div class="movie-card status-${sc}" data-id="${m.id}">
+          <div class="movie-main">
+            <div class="movie-title">${escapeHtml(m.title)}</div>
+            <div class="movie-meta">
+              <span>📅 ${m.year ?? 'год не указан'}</span>
+              <span>🗓 ${formatDate(m.addedAt)}</span>
+              <span class="movie-rating">${rating}</span>
+            </div>
+            <div class="badges">${typeBadge}${statusBadge}${watchedBadge}${genres}</div>
+            ${m.note ? `<div class="movie-note">${escapeHtml(m.note)}</div>` : ''}
+          </div>
+          <div class="movie-actions">
+            <button class="secondary small btn-edit" data-id="${m.id}">Изменить</button>
+            <button class="danger small btn-delete" data-id="${m.id}">Удалить</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    movieListEl.querySelectorAll('.btn-delete').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = Number(btn.dataset.id);
+        if (!confirm('Удалить фильм?')) return;
+
+        btn.disabled = true;
+        const { error } = await supabaseClient.from('movies').delete().eq('id', id);
+
+        if (error) {
+          alert('Ошибка удаления: ' + error.message);
+          btn.disabled = false;
+          return;
+        }
+        await loadMovies();
+      });
+    });
+
+    movieListEl.querySelectorAll('.btn-edit').forEach(btn => {
+      btn.addEventListener('click', () => openEdit(Number(btn.dataset.id)));
+    });
+  }
+
+  /* ========== Добавление ========== */
+  btnAdd.addEventListener('click', async () => {
+    const title = inputTitle.value.trim();
+    if (!title) { alert('Введите название.'); return; }
+
+    const yearRaw = inputYear.value.trim();
+    let year = yearRaw ? Number(yearRaw) : null;
+    if (year !== null && (!Number.isInteger(year) || year < 1888 || year > 2100)) {
+      alert('Год должен быть от 1888 до 2100.'); return;
+    }
+
+    btnAdd.disabled = true;
+    btnAdd.textContent = 'Добавление…';
+
+    const { error } = await supabaseClient.from('movies').insert([{
+      title,
+      year,
+      type: inputType.value,
+      genres: getSelectedGenres(addGenresBox),
+      rating: inputRating.value ? Number(inputRating.value) : null,
+      status: inputStatus.value,
+      note: inputNote.value.trim(),
+      watched: inputWatched.checked
+    }]);
+
+    btnAdd.disabled = false;
+    btnAdd.textContent = 'Добавить фильм';
+
+    if (error) {
+      alert('Ошибка добавления: ' + error.message);
+      return;
+    }
+
+    inputTitle.value = '';
+    inputYear.value = '';
+    inputRating.value = '';
+    inputNote.value = '';
+    inputWatched.checked = false;
+    buildGenreCheckboxes(addGenresBox);
+
+    await loadMovies();
+  });
+
+  /* ========== Редактирование ========== */
+  function openEdit(id) {
+    const m = movies.find(x => x.id === id);
+    if (!m) return;
+    editingId = id;
+    editTitle.value = m.title || '';
+    editYear.value = m.year ?? '';
+    editType.value = m.type || 'Фильм';
+    editRating.value = m.rating ?? '';
+    editStatus.value = m.status || 'Вместе';
+    editNote.value = m.note || '';
+    editWatched.checked = !!m.watched;
+    buildGenreCheckboxes(editGenresBox, m.genres || []);
+    editModal.classList.add('open');
+  }
+  function closeEdit() { editModal.classList.remove('open'); editingId = null; }
+
+  btnCancelEdit.addEventListener('click', closeEdit);
+  editModal.addEventListener('click', e => { if (e.target === editModal) closeEdit(); });
+
+  btnSaveEdit.addEventListener('click', async () => {
+    if (editingId == null) return;
+
+    const title = editTitle.value.trim();
+    if (!title) { alert('Введите название.'); return; }
+
+    const yearRaw = editYear.value.trim();
+    let year = yearRaw ? Number(yearRaw) : null;
+    if (year !== null && (!Number.isInteger(year) || year < 1888 || year > 2100)) {
+      alert('Год должен быть от 1888 до 2100.'); return;
+    }
+
+    btnSaveEdit.disabled = true;
+    btnSaveEdit.textContent = 'Сохранение…';
+
+    const { error } = await supabaseClient.from('movies').update({
+      title,
+      year,
+      type: editType.value,
+      genres: getSelectedGenres(editGenresBox),
+      rating: editRating.value ? Number(editRating.value) : null,
+      status: editStatus.value,
+      note: editNote.value.trim(),
+      watched: editWatched.checked
+    }).eq('id', editingId);
+
+    btnSaveEdit.disabled = false;
+    btnSaveEdit.textContent = 'Сохранить';
+
+    if (error) {
+      alert('Ошибка сохранения: ' + error.message);
+      return;
+    }
+
+    closeEdit();
+    await loadMovies();
+  });
+
+  /* ========== Фильтры и сортировка ========== */
+  sortSelect.addEventListener('change', e => { sortMode = e.target.value; render(); });
+  filterTypeEl.addEventListener('change', e => { filterType = e.target.value; render(); });
+  filterWatchedEl.addEventListener('change', e => { onlyWatched = e.target.checked; render(); });
+  filterStatusEl.addEventListener('change', e => { filterStatus = e.target.value; render(); });
+
+  /* ========== Сброс фильтров ========== */
+  btnResetFilters.addEventListener('click', () => {
+    sortMode = 'addedDesc';
+    filterType = '';
+    filterGenres = [];
+    onlyWatched = false;
+    filterStatus = '';
+
+    sortSelect.value = 'addedDesc';
+    filterTypeEl.value = '';
+    filterWatchedEl.checked = false;
+    filterStatusEl.value = '';
+    filterGenresBox.querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = false);
+
+    render();
+  });
+
+  /* ========== Инициализация ========== */
+  buildGenreCheckboxes(addGenresBox);
+  buildGenreFilter();
+  loadMovies();
+});
+</script>
+</body>
+</html>
