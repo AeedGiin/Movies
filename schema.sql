@@ -59,7 +59,8 @@ CREATE TABLE IF NOT EXISTS "public"."movies" (
     "status" "text",
     "note" "text",
     "watched" boolean DEFAULT false,
-    "added_at" timestamp with time zone DEFAULT "now"()
+    "added_at" timestamp with time zone DEFAULT "now"(),
+    "poster_url" "text"
 );
 
 
