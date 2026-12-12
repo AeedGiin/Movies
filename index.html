@@ -433,6 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
       status: m.status,
       note: m.note || '',
       watched: !!m.watched,
+     poster_url: m.poster_url || null,
       addedAt: m.added_at ? new Date(m.added_at).getTime() : Date.now()
     }));
 
