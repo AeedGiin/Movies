@@ -580,10 +580,9 @@ if (watchFilter === 'unwatched') list = list.filter(m => !m.watched);
       rating: inputRating.value ? Number(inputRating.value) : null,
       status: inputStatus.value,
       note: inputNote.value.trim(),
-      watched: inputWatched.checked
-     poster_url: posterUrl
+      watched: inputWatched.checked,
+      poster_url: posterUrl
     }]);
-
     btnAdd.disabled = false;
     btnAdd.textContent = 'Добавить фильм';
 
@@ -645,7 +644,8 @@ if (watchFilter === 'unwatched') list = list.filter(m => !m.watched);
       rating: editRating.value ? Number(editRating.value) : null,
       status: editStatus.value,
       note: editNote.value.trim(),
-      watched: editWatched.checked
+      watched: editWatched.checked,
+     poster_url: posterUrl
     }).eq('id', editingId);
 
     btnSaveEdit.disabled = false;
