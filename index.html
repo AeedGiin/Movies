@@ -445,7 +445,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (filterType) list = list.filter(m => m.type === filterType);
     if (filterStatus) list = list.filter(m => m.status === filterStatus);
-    if (onlyWatched) list = list.filter(m => m.watched);
+    if (watchFilter === 'watched') list = list.filter(m => m.watched);
+if (watchFilter === 'unwatched') list = list.filter(m => !m.watched);
     if (filterGenres.length > 0) {
       list = list.filter(m => (m.genres || []).some(g => filterGenres.includes(g)));
     }
@@ -626,7 +627,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ========== Фильтры и сортировка ========== */
   sortSelect.addEventListener('change', e => { sortMode = e.target.value; render(); });
   filterTypeEl.addEventListener('change', e => { filterType = e.target.value; render(); });
-  filterWatchedEl.addEventListener('change', e => { onlyWatched = e.target.checked; render(); });
+  filterWatchedStatusEl.addEventListener('change', e => { watchFilter = e.target.value; render(); });
   filterStatusEl.addEventListener('change', e => { filterStatus = e.target.value; render(); });
 
   /* ========== Сброс фильтров ========== */
@@ -634,12 +635,12 @@ document.addEventListener('DOMContentLoaded', () => {
     sortMode = 'addedDesc';
     filterType = '';
     filterGenres = [];
-    onlyWatched = false;
+    watchFilter = 'all';
     filterStatus = '';
 
     sortSelect.value = 'addedDesc';
     filterTypeEl.value = '';
-    filterWatchedEl.checked = false;
+    filterWatchedStatusEl.value = 'all';
     filterStatusEl.value = '';
     filterGenresBox.querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = false);
 
