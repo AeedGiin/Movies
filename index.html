@@ -198,6 +198,10 @@
   <!-- Панель фильтров -->
   <div class="toolbar">
     <div class="toolbar-group">
+     <div class="toolbar-group" style="flex-grow: 1;">
+      <label>Поиск</label>
+      <input type="text" id="searchInput" placeholder="Название, год, заметка..." style="padding: 8px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: .9rem; width: 100%;">
+    </div>
       <label>Сортировать по</label>
       <select id="sortSelect">
         <option value="addedDesc">Дата добавления (новые)</option>
@@ -332,6 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ========== Состояние ========== */
   let movies = [];
   let sortMode = 'addedDesc';
+ let searchQuery = '';
   let filterType = '';
   let filterGenres = [];
   let watchFilter = 'all';
@@ -346,6 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
         inputStatus = $('inputStatus'), inputNote = $('inputNote'),
         inputWatched = $('inputWatched'), addGenresBox = $('addGenres'),
         btnAdd = $('btnAdd');
+ const searchInput = $('searchInput');
 
   const sortSelect = $('sortSelect'), filterTypeEl = $('filterType'),
         filterGenresBox = $('filterGenresBox'), 
@@ -436,6 +442,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isLoading) return;
 
     let list = movies.slice();
+   // Поиск по названию, году и заметке
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(m => 
+        (m.title || '').toLowerCase().includes(q) || 
+        String(m.year || '').includes(q) || 
+        (m.note || '').toLowerCase().includes(q)
+      );
+    }
 
     if (filterType) list = list.filter(m => m.type === filterType);
     if (filterStatus) list = list.filter(m => m.status === filterStatus);
