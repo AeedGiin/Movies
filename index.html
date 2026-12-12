@@ -229,9 +229,11 @@
 
     <div class="toolbar-group">
       <label>Просмотр</label>
-      <label class="checkbox-label">
-        <input type="checkbox" id="filterWatched"> Только просмотренные
-      </label>
+      <select id="filterWatchedStatus">
+        <option value="all">Все фильмы</option>
+        <option value="watched">Только просмотренные</option>
+        <option value="unwatched">Только не просмотренные</option>
+      </select>
     </div>
 
     <div class="toolbar-group">
