@@ -348,16 +348,10 @@ document.addEventListener('DOMContentLoaded', () => {
         btnAdd = $('btnAdd');
 
   const sortSelect = $('sortSelect'), filterTypeEl = $('filterType'),
-        filterGenresBox = $('filterGenresBox'), filterWatchedStatusEl = $('filterWatchedStatus'),
+        filterGenresBox = $('filterGenresBox'), 
+        filterWatchedStatusEl = $('filterWatchedStatus'), // Вот она!
         filterStatusEl = $('filterStatus'), movieListEl = $('movieList'),
         btnResetFilters = $('btnResetFilters');
-
-  const editModal = $('editModal'),
-        editTitle = $('editTitle'), editYear = $('editYear'),
-        editType = $('editType'), editRating = $('editRating'),
-        editStatus = $('editStatus'), editNote = $('editNote'),
-        editWatched = $('editWatched'), editGenresBox = $('editGenres'),
-        btnCancelEdit = $('btnCancelEdit'), btnSaveEdit = $('btnSaveEdit');
 
   /* ========== Утилиты ========== */
   function escapeHtml(text) {
