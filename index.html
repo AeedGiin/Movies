@@ -334,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let sortMode = 'addedDesc';
   let filterType = '';
   let filterGenres = [];
-  let onlyWatched = false;
+  let watchFilter = 'all';
   let filterStatus = '';
   let editingId = null;
   let isLoading = false;
@@ -348,7 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnAdd = $('btnAdd');
 
   const sortSelect = $('sortSelect'), filterTypeEl = $('filterType'),
-        filterGenresBox = $('filterGenresBox'), filterWatchedEl = $('filterWatched'),
+        filterGenresBox = $('filterGenresBox'), filterWatchedStatusEl = $('filterWatchedStatus'),
         filterStatusEl = $('filterStatus'), movieListEl = $('movieList'),
         btnResetFilters = $('btnResetFilters');
 
