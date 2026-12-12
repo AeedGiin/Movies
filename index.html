@@ -635,6 +635,7 @@ if (watchFilter === 'unwatched') list = list.filter(m => !m.watched);
 
   /* ========== Фильтры и сортировка ========== */
   sortSelect.addEventListener('change', e => { sortMode = e.target.value; render(); });
+ searchInput.addEventListener('input', e => { searchQuery = e.target.value; render(); });
   filterTypeEl.addEventListener('change', e => { filterType = e.target.value; render(); });
   filterWatchedStatusEl.addEventListener('change', e => { watchFilter = e.target.value; render(); });
   filterStatusEl.addEventListener('change', e => { filterStatus = e.target.value; render(); });
@@ -646,11 +647,13 @@ if (watchFilter === 'unwatched') list = list.filter(m => !m.watched);
     filterGenres = [];
     watchFilter = 'all';
     filterStatus = '';
+   searchQuery = '';
 
     sortSelect.value = 'addedDesc';
     filterTypeEl.value = '';
     filterWatchedStatusEl.value = 'all';
     filterStatusEl.value = '';
+   searchInput.value = '';
     filterGenresBox.querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = false);
 
     render();
