@@ -375,14 +375,16 @@ document.addEventListener('DOMContentLoaded', () => {
         inputStatus = $('inputStatus'), inputNote = $('inputNote'),
         inputWatched = $('inputWatched'), addGenresBox = $('addGenres'),
         btnAdd = $('btnAdd');
- const searchInput = $('searchInput');
+  const searchInput = $('searchInput');
 
   const sortSelect = $('sortSelect'), filterTypeEl = $('filterType'),
         filterGenresBox = $('filterGenresBox'), 
-        filterWatchedStatusEl = $('filterWatchedStatus'), // Вот она!
+        filterWatchedStatusEl = $('filterWatchedStatus'),
         filterStatusEl = $('filterStatus'), movieListEl = $('movieList'),
         btnResetFilters = $('btnResetFilters');
- const editModal = $('editModal'),
+
+  // БЛОК РЕДАКТИРОВАНИЯ (должен быть именно здесь)
+  const editModal = $('editModal'),
         editTitle = $('editTitle'), editYear = $('editYear'),
         editType = $('editType'), editRating = $('editRating'),
         editStatus = $('editStatus'), editNote = $('editNote'),
