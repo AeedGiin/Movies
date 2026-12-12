@@ -382,6 +382,12 @@ document.addEventListener('DOMContentLoaded', () => {
         filterWatchedStatusEl = $('filterWatchedStatus'), // Вот она!
         filterStatusEl = $('filterStatus'), movieListEl = $('movieList'),
         btnResetFilters = $('btnResetFilters');
+ const editModal = $('editModal'),
+        editTitle = $('editTitle'), editYear = $('editYear'),
+        editType = $('editType'), editRating = $('editRating'),
+        editStatus = $('editStatus'), editNote = $('editNote'),
+        editWatched = $('editWatched'), editGenresBox = $('editGenres'),
+        btnCancelEdit = $('btnCancelEdit'), btnSaveEdit = $('btnSaveEdit');
 
   /* ========== Утилиты ========== */
   function escapeHtml(text) {
@@ -635,6 +641,13 @@ if (watchFilter === 'unwatched') list = list.filter(m => !m.watched);
 
     btnSaveEdit.disabled = true;
     btnSaveEdit.textContent = 'Сохранение…';
+   
+const currentMovie = movies.find(x => x.id === editingId);
+    let posterUrl = currentMovie ? currentMovie.poster_url : null;
+    
+    if (!posterUrl) {
+      posterUrl = await fetchPosterUrl(title, year);
+    }
 
     const { error } = await supabaseClient.from('movies').update({
       title,
@@ -645,7 +658,7 @@ if (watchFilter === 'unwatched') list = list.filter(m => !m.watched);
       status: editStatus.value,
       note: editNote.value.trim(),
       watched: editWatched.checked,
-     poster_url: posterUrl
+      poster_url: posterUrl // 👈 Вот сюда сохраняется ссылка
     }).eq('id', editingId);
 
     btnSaveEdit.disabled = false;
