@@ -324,6 +324,30 @@ document.addEventListener('DOMContentLoaded', () => {
   const SUPABASE_KEY = 'sb_publishable_rIoFHhU_iW40EzOMamaMgQ_2JUon4pM';
 
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+ const TMDB_API_KEY = 'aed078b19da46fceea8f9e3c4675a96e'; // Не забудь вставить ключ!
+  const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w154';
+
+  async function fetchPosterUrl(title, year) {
+    const query = encodeURIComponent(title);
+    let url = `https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&query=${query}&language=ru-RU`;
+    
+    if (year) url += `&year=${year}`;
+
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      if (data.results && data.results.length > 0) {
+        const movie = data.results[0];
+        if (movie.poster_path) {
+          return TMDB_IMAGE_BASE + movie.poster_path;
+        }
+      }
+      return null;
+    } catch (error) {
+      console.error('Ошибка при поиске постера:', error);
+      return null;
+    }
+  }
 
   /* ========== Константы ========== */
   const GENRES = [
@@ -492,6 +516,7 @@ if (watchFilter === 'unwatched') list = list.filter(m => !m.watched);
 
       return `
         <div class="movie-card status-${sc}" data-id="${m.id}">
+          ${m.poster_url ? `<img src="${m.poster_url}" alt="Постер" style="width: 60px; height: 90px; object-fit: cover; border-radius: 6px; margin-right: 12px; flex-shrink: 0;">` : ''}
           <div class="movie-main">
             <div class="movie-title">${escapeHtml(m.title)}</div>
             <div class="movie-meta">
@@ -545,6 +570,7 @@ if (watchFilter === 'unwatched') list = list.filter(m => !m.watched);
 
     btnAdd.disabled = true;
     btnAdd.textContent = 'Добавление…';
+   const posterUrl = await fetchPosterUrl(title, year);
 
     const { error } = await supabaseClient.from('movies').insert([{
       title,
@@ -555,6 +581,7 @@ if (watchFilter === 'unwatched') list = list.filter(m => !m.watched);
       status: inputStatus.value,
       note: inputNote.value.trim(),
       watched: inputWatched.checked
+     poster_url: posterUrl
     }]);
 
     btnAdd.disabled = false;
