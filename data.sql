@@ -4,7 +4,7 @@ SET session_replication_role = replica;
 -- PostgreSQL database dump
 --
 
--- \restrict vL9d68mUFyhbXF1VuQLZfa2ny6hc7PtRySQBkLjdvtgBJZyIS5GzQKwU2vMsaZn
+-- \restrict OjYnZoAdZMPaICgKrLxLSyOZowRiQAK2MTsucPOirsOEsbrHycFBNYOHCeRil6l
 
 -- Dumped from database version 17.12
 -- Dumped by pg_dump version 17.12
@@ -513,6 +513,7 @@ COPY "public"."movies" ("id", "title", "year", "type", "genres", "rating", "stat
 244	Токсичный мститель	2025	Фильм	{}	\N	Некусец		t	2026-12-12 00:24:23.462309+00	https://image.tmdb.org/t/p/w154/9h9w7mU5f89ueP5TD8z7F4spNf.jpg
 251	Тихое место 2	2021	Фильм	{}	\N	Вместе		t	2026-12-12 00:24:23.462309+00	https://image.tmdb.org/t/p/w154/9mLRf87tqKKpOjEx8M1yl1jZa1k.jpg
 265	Моя мачеха – инопланетянка	\N	Фильм	{}	\N	Вместе		t	2026-12-12 00:24:23.462309+00	https://image.tmdb.org/t/p/w154/q2QGTweqVtBAePkl6BKVzLOPlu7.jpg
+285	Праймтайм	2026	Фильм	{Биография,Документальный,Детектив,Триллер,Артхаус}	7	Вместе		t	2026-12-14 22:22:37.765016+00	https://image.tmdb.org/t/p/w154/rhtD872D5znYiRIEjTLWvd7ZNDz.jpg
 \.
 
 
@@ -583,13 +584,13 @@ SELECT pg_catalog.setval('"auth"."refresh_tokens_id_seq"', 1, false);
 -- Name: movies_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('"public"."movies_id_seq"', 284, true);
+SELECT pg_catalog.setval('"public"."movies_id_seq"', 285, true);
 
 
 --
 -- PostgreSQL database dump complete
 --
 
--- \unrestrict vL9d68mUFyhbXF1VuQLZfa2ny6hc7PtRySQBkLjdvtgBJZyIS5GzQKwU2vMsaZn
+-- \unrestrict OjYnZoAdZMPaICgKrLxLSyOZowRiQAK2MTsucPOirsOEsbrHycFBNYOHCeRil6l
 
 RESET ALL;
