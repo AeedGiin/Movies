@@ -4,7 +4,7 @@ SET session_replication_role = replica;
 -- PostgreSQL database dump
 --
 
--- \restrict OjYnZoAdZMPaICgKrLxLSyOZowRiQAK2MTsucPOirsOEsbrHycFBNYOHCeRil6l
+-- \restrict sWbquQBGv2wemfaalvKxADgHupTGXroMaqLwEUUDD1AUJiYccAwRGX5tuho93BS
 
 -- Dumped from database version 17.12
 -- Dumped by pg_dump version 17.12
@@ -401,7 +401,6 @@ COPY "public"."movies" ("id", "title", "year", "type", "genres", "rating", "stat
 218	Проект «Конец света»	2026	Фильм	{}	\N	Вместе		t	2026-12-12 00:24:23.462309+00	https://image.tmdb.org/t/p/w154/jucD9FzLjVsFfBiFcSdoLa6rPOl.jpg
 209	Удачи, веселья, не сдохни	2026	Фильм	{}	\N	Вместе		t	2026-12-12 00:24:23.462309+00	https://image.tmdb.org/t/p/w154/gjDib0Do5YQQ8Ih8JNzgLZ08a2m.jpg
 211	Черная месса	2015	Фильм	{}	\N	Вместе		t	2026-12-12 00:24:23.462309+00	\N
-214	Глиноликий	2026	Фильм	{}	\N	Вместе		t	2026-12-12 00:24:23.462309+00	https://image.tmdb.org/t/p/w154/r2ib7b2QRLRlb8g7K2QI2rfFgeA.jpg
 217	Грязные деньги	2026	Фильм	{}	\N	Вместе		t	2026-12-12 00:24:23.462309+00	https://image.tmdb.org/t/p/w154/eX68co76w7wunCRunji7kyglqTG.jpg
 229	Девушка из плейнвилля	2022	Фильм	{}	\N	Некусец		t	2026-12-12 00:24:23.462309+00	\N
 220	Следствие ведут овечки	2026	Фильм	{}	\N	Некусец		t	2026-12-12 00:24:23.462309+00	https://image.tmdb.org/t/p/w154/cArYRS41NKc8kEJXrGZBWCmUmBG.jpg
@@ -514,6 +513,7 @@ COPY "public"."movies" ("id", "title", "year", "type", "genres", "rating", "stat
 251	Тихое место 2	2021	Фильм	{}	\N	Вместе		t	2026-12-12 00:24:23.462309+00	https://image.tmdb.org/t/p/w154/9mLRf87tqKKpOjEx8M1yl1jZa1k.jpg
 265	Моя мачеха – инопланетянка	\N	Фильм	{}	\N	Вместе		t	2026-12-12 00:24:23.462309+00	https://image.tmdb.org/t/p/w154/q2QGTweqVtBAePkl6BKVzLOPlu7.jpg
 285	Праймтайм	2026	Фильм	{Биография,Документальный,Детектив,Триллер,Артхаус}	7	Вместе		t	2026-12-14 22:22:37.765016+00	https://image.tmdb.org/t/p/w154/rhtD872D5znYiRIEjTLWvd7ZNDz.jpg
+214	Глиноликий	2026	Фильм	{Боевик,Криминал,Фэнтези,"Научная фантастика",Триллер}	8	Вместе		t	2026-12-12 00:24:23.462309+00	https://image.tmdb.org/t/p/w154/r2ib7b2QRLRlb8g7K2QI2rfFgeA.jpg
 \.
 
 
@@ -591,6 +591,6 @@ SELECT pg_catalog.setval('"public"."movies_id_seq"', 285, true);
 -- PostgreSQL database dump complete
 --
 
--- \unrestrict OjYnZoAdZMPaICgKrLxLSyOZowRiQAK2MTsucPOirsOEsbrHycFBNYOHCeRil6l
+-- \unrestrict sWbquQBGv2wemfaalvKxADgHupTGXroMaqLwEUUDD1AUJiYccAwRGX5tuho93BS
 
 RESET ALL;
