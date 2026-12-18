@@ -4,7 +4,7 @@ SET session_replication_role = replica;
 -- PostgreSQL database dump
 --
 
--- \restrict VkbqCva3rmNZOSUCyY2K0bVmWmN4hgnDtOgL9XI5HUFp8kEF944NYpwi0ZDUkXV
+-- \restrict xOvBnouhWtXiP7dQJUrc1ygXI6uNDMcMpwhMk22c24atI4HR5BoZy3fKRs9EsAS
 
 -- Dumped from database version 17.12
 -- Dumped by pg_dump version 17.12
@@ -591,6 +591,6 @@ SELECT pg_catalog.setval('"public"."movies_id_seq"', 285, true);
 -- PostgreSQL database dump complete
 --
 
--- \unrestrict VkbqCva3rmNZOSUCyY2K0bVmWmN4hgnDtOgL9XI5HUFp8kEF944NYpwi0ZDUkXV
+-- \unrestrict xOvBnouhWtXiP7dQJUrc1ygXI6uNDMcMpwhMk22c24atI4HR5BoZy3fKRs9EsAS
 
 RESET ALL;
