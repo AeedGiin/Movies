@@ -4,7 +4,7 @@ SET session_replication_role = replica;
 -- PostgreSQL database dump
 --
 
--- \restrict Ih7G7KL4aBlQs22qqdOvwyKu5pDBbclv6IWE7LSPRjseyhLb5fFcLGjwhFuoH6x
+-- \restrict wsFzwOHvzO5swCUSDzJJ9bnrp7nfkgd1zB8bS457G0DfOhjN2V9daOC7ebACiVX
 
 -- Dumped from database version 17.12
 -- Dumped by pg_dump version 17.12
@@ -234,6 +234,7 @@ COPY "auth"."webauthn_credentials" ("id", "user_id", "credential_id", "public_ke
 --
 
 COPY "public"."books" ("id", "title", "author", "genres", "age_category", "origin", "comment", "progress", "read_month", "read_year", "rating", "cover_url", "added_at") FROM stdin;
+4	1	1	{"Исторический роман",Мистика,Постапокалипсис}	Детская	Зарубежная	123124	20	декабрь	\N	5	\N	2026-12-20 01:19:44.406327+00
 \.
 
 
@@ -592,7 +593,7 @@ SELECT pg_catalog.setval('"auth"."refresh_tokens_id_seq"', 1, false);
 -- Name: books_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('"public"."books_id_seq"', 1, false);
+SELECT pg_catalog.setval('"public"."books_id_seq"', 4, true);
 
 
 --
@@ -606,6 +607,6 @@ SELECT pg_catalog.setval('"public"."movies_id_seq"', 285, true);
 -- PostgreSQL database dump complete
 --
 
--- \unrestrict Ih7G7KL4aBlQs22qqdOvwyKu5pDBbclv6IWE7LSPRjseyhLb5fFcLGjwhFuoH6x
+-- \unrestrict wsFzwOHvzO5swCUSDzJJ9bnrp7nfkgd1zB8bS457G0DfOhjN2V9daOC7ebACiVX
 
 RESET ALL;

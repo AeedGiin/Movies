@@ -123,6 +123,22 @@ CREATE POLICY "Allow all actions for everyone" ON "public"."movies" TO "anon" US
 
 
 
+CREATE POLICY "Allow delete for anon" ON "public"."books" FOR DELETE TO "authenticated", "anon" USING (true);
+
+
+
+CREATE POLICY "Allow insert for anon" ON "public"."books" FOR INSERT TO "authenticated", "anon" WITH CHECK (true);
+
+
+
+CREATE POLICY "Allow select for anon" ON "public"."books" FOR SELECT TO "authenticated", "anon" USING (true);
+
+
+
+CREATE POLICY "Allow update for anon" ON "public"."books" FOR UPDATE TO "authenticated", "anon" USING (true) WITH CHECK (true);
+
+
+
 ALTER TABLE "public"."books" ENABLE ROW LEVEL SECURITY;
 
 
