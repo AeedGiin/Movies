@@ -495,20 +495,20 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ================= ФИЛЬТР ПО ЖАНРАМ ================= */
-  function buildGenreFilter() {
-    filterGenresBox.innerHTML = GENRES.map(g => `
-      <label>
-        <input type="checkbox" value="${escapeHtml(g)}">
-        ${escapeHtml(g)}
-      </label>
-    `).join('');
-    filterGenresBox.querySelectorAll('input[type=checkbox]').forEach(cb => {
-      cb.addEventListener('change', () => {
-        filterGenres = getSelectedGenres(filterGenresBox);
-        render();
-      });
+function buildGenreFilter() {
+  filterGenresBox.innerHTML = GENRES.map(g => `
+    <label>
+      <input type="checkbox" value="${escapeHtml(g)}" autocomplete="off">
+      ${escapeHtml(g)}
+    </label>
+  `).join('');
+  filterGenresBox.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      filterGenres = getSelectedGenres(filterGenresBox);
+      render();
     });
-  }
+  });
+}
 
   /* ================= СЖАТИЕ ОБЛОЖКИ ================= */
   // Сжимаем изображение до 300×450, JPEG, качество 0.75. Это десятки КБ — вес сайта не раздует.
