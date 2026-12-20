@@ -421,6 +421,17 @@ document.addEventListener('DOMContentLoaded', () => {
     return 'Не прочитано';
   }
   function monthIndex(m) { return MONTHS.indexOf(m); }
+ // Сохраняем позицию прокрутки и восстанавливаем после перерисовки
+  async function withScrollPreserved(fn) {
+    const y = window.scrollY || document.documentElement.scrollTop;
+    const modalWasOpen = editModal.classList.contains('open');
+    await fn();
+    // Дожидаемся кадра отрисовки, чтобы DOM успел обновиться
+    await new Promise(r => requestAnimationFrame(() => r()));
+    if (!modalWasOpen) {
+      window.scrollTo({ top: y, behavior: 'instant' in window ? 'instant' : 'auto' });
+    }
+  }
 
   /* ================= ЗАГРУЗКА ================= */
   async function loadBooks() {
@@ -634,7 +645,10 @@ function buildGenreFilter() {
         btn.disabled = true;
         const { error } = await supabaseClient.from('books').delete().eq('id', id);
         if (error) { alert('Ошибка удаления: ' + error.message); btn.disabled = false; return; }
+        const savedY = window.scrollY || document.documentElement.scrollTop;
         await loadBooks();
+        await new Promise(r => requestAnimationFrame(() => r()));
+        window.scrollTo(0, savedY);
       });
     });
     bookListEl.querySelectorAll('.btn-edit').forEach(btn => {
@@ -742,7 +756,10 @@ function buildGenreFilter() {
     btnClearCover.style.display = 'none';
     buildGenreCheckboxes(addGenresBox);
 
+    const savedY = window.scrollY || document.documentElement.scrollTop;
     await loadBooks();
+    await new Promise(r => requestAnimationFrame(() => r()));
+    window.scrollTo(0, savedY);
   });
 
   /* ================= РЕДАКТИРОВАНИЕ ================= */
@@ -817,8 +834,11 @@ function buildGenreFilter() {
 
     if (error) { alert('Ошибка сохранения: ' + error.message); return; }
 
+    const savedY = window.scrollY || document.documentElement.scrollTop;
     closeEdit();
     await loadBooks();
+    await new Promise(r => requestAnimationFrame(() => r()));
+    window.scrollTo(0, savedY);
   });
 
   /* ================= ФИЛЬТРЫ ================= */
