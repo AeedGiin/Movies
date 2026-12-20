@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Моя библиотека</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { background: #f4f6fa; margin: 0; padding: 24px 16px; display: flex; justify-content: center; }
+  .app { max-width: 1100px; width: 100%; }
+  h1 { font-size: 1.8rem; margin: 0 0 6px 0; color: #1e293b; }
+  .nav-link { display: inline-block; margin-bottom: 18px; color: #6366f1; font-weight: 600; text-decoration: none; }
+  .nav-link:hover { text-decoration: underline; }
+
+  /* Счётчик */
+  .counter { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .counter .box {
+    background: white; border-radius: 14px; padding: 14px 20px; box-shadow: 0 4px 16px rgba(0,0,0,.05);
+    min-width: 150px; border-left: 5px solid #cbd5e1;
+  }
+  .counter .box .num { font-size: 1.6rem; font-weight: 700; color: #0f172a; line-height: 1; }
+  .counter .box .lbl { font-size: .8rem; color: #64748b; margin-top: 4px; text-transform: uppercase; letter-spacing: .03em; }
+  .counter .box.read   { border-left-color: #22c55e; }
+  .counter .box.reading{ border-left-color: #eab308; }
+  .counter .box.unread { border-left-color: #ef4444; }
+
+  .panel { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,.05); margin-bottom: 20px; }
+  .panel h3 { margin: 0 0 14px 0; font-size: 1rem; color: #334155; }
+
+  .form-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .form-row input, .form-row select, .form-row textarea {
+    padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: .95rem; outline: none;
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15);
+  }
+  .form-row input[type="text"], .form-row input[type="number"] { flex: 1 1 180px; }
+  .form-row select { flex: 1 1 160px; }
+  .form-row textarea { flex: 1 1 100%; min-height: 70px; resize: vertical; }
+
+  button {
+    background: #6366f1; color: white; border: none; padding: 10px 18px;
+    border-radius: 10px; font-size: .95rem; font-weight: 500; cursor: pointer; transition: background .15s;
+  }
+  button:hover { background: #4f46e5; }
+  button.secondary { background: #e2e8f0; color: #1e293b; }
+  button.secondary:hover { background: #cbd5e1; }
+  button.danger { background: #fee2e2; color: #b91c1c; }
+  button.danger:hover { background: #fecaca; }
+  button.small { padding: 6px 12px; font-size: .85rem; }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+
+  .genre-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 6px 14px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+    background: #f8fafc; max-height: 190px; overflow-y: auto;
+  }
+  .genre-grid label { display: flex; align-items: center; gap: 6px; font-size: .9rem; color: #334155; cursor: pointer; user-select: none; }
+  .genre-grid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #6366f1; cursor: pointer; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px;
+    justify-content: space-between; margin-bottom: 16px;
+    background: white; padding: 16px 18px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.05);
+  }
+  .toolbar-group { display: flex; flex-direction: column; gap: 6px; }
+  .toolbar-group label { font-size: .8rem; color: #64748b; font-weight: 500; text-transform: uppercase; letter-spacing: .03em; }
+  .toolbar select, .toolbar input[type="text"] {
+    padding: 8px 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: white; font-size: .9rem; min-width: 180px;
+  }
+  .reset-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 8px 16px; border-radius: 10px; font-size: .9rem; cursor: pointer; }
+  .reset-btn:hover { background: #e2e8f0; }
+
+  .book-list { display: flex; flex-direction: column; gap: 12px; }
+  .book-card {
+    background: white; border-radius: 14px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px;
+    border-left: 5px solid #e2e8f0; transition: border-color .15s;
+  }
+  .book-card.status-read    { border-left-color: #22c55e; }
+  .book-card.status-reading { border-left-color: #eab308; }
+  .book-card.status-unread  { border-left-color: #ef4444; }
+
+  .book-cover {
+    width: 70px; height: 105px; object-fit: cover; border-radius: 6px;
+    flex-shrink: 0; background: #f1f5f9;
+  }
+  .book-main { flex: 2 1 320px; }
+  .book-title { font-weight: 600; font-size: 1.1rem; color: #0f172a; margin-bottom: 2px; }
+  .book-author { font-size: .9rem; color: #64748b; margin-bottom: 8px; }
+
+  .progress-wrap { margin: 8px 0 4px 0; }
+  .progress-bar {
+    width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden;
+  }
+  .progress-fill { height: 100%; background: #eab308; transition: width .2s; }
+  .progress-fill.done { background: #22c55e; }
+  .progress-label { font-size: .8rem; color: #475569; margin-top: 4px; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .badge { display: inline-block; font-size: .75rem; font-weight: 500; padding: 3px 9px; border-radius: 999px; background: #e0e7ff; color: #3730a3; }
+  .badge.genre { background: #ede9fe; color: #5b21b6; }
+  .badge.age   { background: #dcfce7; color: #166534; }
+  .badge.origin-domestic { background: #ffedd5; color: #c2410c; }
+  .badge.origin-foreign  { background: #f3e8ff; color: #6b21a8; }
+  .badge.month { background: #e0f2fe; color: #075985; }
+
+  .book-rating { font-weight: 600; color: #f59e0b; }
+  .book-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .empty { text-align: center; color: #94a3b8; padding: 40px 0; font-size: .95rem; }
+  .status-msg { text-align: center; color: #64748b; padding: 20px; font-size: .95rem; }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; border-radius: 16px; padding: 22px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; }
+  .modal h3 { margin: 0 0 16px 0; font-size: 1.15rem; color: #0f172a; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+
+  /* Ползунок */
+  input[type="range"] { width: 100%; accent-color: #6366f1; cursor: pointer; }
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  .range-row .val { font-weight: 600; min-width: 48px; text-align: right; color: #0f172a; }
+
+  /* Превью обложки */
+  .cover-preview { width: 70px; height: 105px; object-fit: cover; border-radius: 6px; background: #f1f5f9; display: none; }
+
+  .file-label {
+    display: inline-block; padding: 8px 14px; background: #e2e8f0; color: #1e293b;
+    border-radius: 10px; font-size: .9rem; cursor: pointer; font-weight: 500;
+  }
+  .file-label:hover { background: #cbd5e1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>📚 Моя библиотека</h1>
+  <a class="nav-link" href="index.html">← Вернуться к списку фильмов</a>
+
+  <!-- Счётчик -->
+  <div class="counter">
+    <div class="box read"><div class="num" id="countRead">0</div><div class="lbl">Прочитано</div></div>
+    <div class="box reading"><div class="num" id="countReading">0</div><div class="lbl">Незакончено</div></div>
+    <div class="box unread"><div class="num" id="countUnread">0</div><div class="lbl">Не прочитано</div></div>
+  </div>
+
+  <!-- Форма добавления -->
+  <div class="panel">
+    <h3>Добавить книгу</h3>
+    <div class="form-row">
+      <input type="text" id="inputTitle" placeholder="Название *" maxlength="200">
+      <input type="text" id="inputAuthor" placeholder="Автор *" maxlength="200">
+      <select id="inputAge">
+        <option value="Детская">Детская</option>
+        <option value="Подростковая">Подростковая</option>
+        <option value="Взрослая">Взрослая</option>
+      </select>
+      <select id="inputOrigin">
+        <option value="Отечественная">Отечественная</option>
+        <option value="Зарубежная">Зарубежная</option>
+      </select>
+      <select id="inputRating">
+        <option value="">Оценка</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+        <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+      </select>
+    </div>
+
+    <div class="form-row" style="margin-bottom:6px;"><strong style="font-size:.9rem;color:#334155;">Жанры (можно несколько):</strong></div>
+    <div class="genre-grid" id="addGenres"></div>
+
+    <div class="form-row" style="margin-top:12px; align-items:center;">
+      <label style="font-size:.9rem;color:#334155;font-weight:500;">Прочитано:</label>
+      <div class="range-row" style="flex:1;">
+        <input type="range" id="inputProgress" min="0" max="100" value="0" step="1">
+        <span class="val" id="inputProgressVal">0%</span>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <select id="inputMonth">
+        <option value="">Месяц прочтения</option>
+        <option>январь</option><option>февраль</option><option>март</option>
+        <option>апрель</option><option>май</option><option>июнь</option>
+        <option>июль</option><option>август</option><option>сентябрь</option>
+        <option>октябрь</option><option>ноябрь</option><option>декабрь</option>
+      </select>
+      <input type="number" id="inputReadYear" placeholder="Год прочтения" min="1800" max="2100">
+    </div>
+
+    <div class="form-row">
+      <textarea id="inputComment" placeholder="Комментарий (необязательно)"></textarea>
+    </div>
+
+    <div class="form-row" style="align-items:center;">
+      <input type="file" id="inputCover" accept="image/*" style="display:none;">
+      <label for="inputCover" class="file-label">📷 Загрузить обложку</label>
+      <img id="coverPreview" class="cover-preview" alt="Обложка">
+      <button class="secondary small" id="btnClearCover" type="button" style="display:none;">Убрать</button>
+      <button id="btnAdd">Добавить книгу</button>
+    </div>
+  </div>
+
+  <!-- Панель фильтров -->
+  <div class="toolbar">
+    <div class="toolbar-group" style="flex-grow:1;">
+      <label>Поиск</label>
+      <input type="text" id="searchInput" placeholder="Название, автор, жанр, комментарий...">
+    </div>
+    <div class="toolbar-group">
+      <label>Сортировать по</label>
+      <select id="sortSelect">
+        <option value="addedDesc">Дата добавления (новые)</option>
+        <option value="addedAsc">Дата добавления (старые)</option>
+        <option value="titleAsc">Название (А → Я)</option>
+        <option value="titleDesc">Название (Я → А)</option>
+        <option value="authorAsc">Автор (А → Я)</option>
+        <option value="authorDesc">Автор (Я → А)</option>
+        <option value="ratingDesc">Оценка (высокие)</option>
+        <option value="ratingAsc">Оценка (низкие)</option>
+        <option value="progressDesc">Прочитано (больше)</option>
+        <option value="progressAsc">Прочитано (меньше)</option>
+        <option value="readMonthDesc">Месяц прочтения (новые)</option>
+        <option value="readMonthAsc">Месяц прочтения (старые)</option>
+      </select>
+    </div>
+    <div class="toolbar-group">
+      <label>Статус</label>
+      <select id="filterStatus">
+        <option value="">Все</option>
+        <option value="read">Прочитано</option>
+        <option value="reading">В процессе</option>
+        <option value="unread">Не прочитано</option>
+      </select>
+    </div>
+    <div class="toolbar-group">
+      <label>Возраст</label>
+      <select id="filterAge">
+        <option value="">Все</option>
+        <option value="Детская">Детская</option>
+        <option value="Подростковая">Подростковая</option>
+        <option value="Взрослая">Взрослая</option>
+      </select>
+    </div>
+    <div class="toolbar-group">
+      <label>Происхождение</label>
+      <select id="filterOrigin">
+        <option value="">Все</option>
+        <option value="Отечественная">Отечественная</option>
+        <option value="Зарубежная">Зарубежная</option>
+      </select>
+    </div>
+    <div class="toolbar-group">
+      <label>Месяц прочтения</label>
+      <select id="filterMonth">
+        <option value="">Все</option>
+        <option>январь</option><option>февраль</option><option>март</option>
+        <option>апрель</option><option>май</option><option>июнь</option>
+        <option>июль</option><option>август</option><option>сентябрь</option>
+        <option>октябрь</option><option>ноябрь</option><option>декабрь</option>
+      </select>
+    </div>
+    <div class="toolbar-group">
+      <label>Год прочтения</label>
+      <input type="number" id="filterYear" placeholder="например, 2026" min="1800" max="2100" style="min-width:130px;">
+    </div>
+    <div class="toolbar-group" style="flex-grow:1;">
+      <label>Жанры (кликом)</label>
+      <div class="genre-grid" id="filterGenresBox" style="max-height:120px;min-width:280px;"></div>
+    </div>
+    <button class="reset-btn" id="btnResetFilters">Сбросить фильтры</button>
+  </div>
+
+  <div id="bookList" class="book-list"><div class="status-msg">Загрузка…</div></div>
+</div>
+
+<!-- Модальное окно редактирования -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>Редактировать книгу</h3>
+    <div class="form-row">
+      <input type="text" id="editTitle" placeholder="Название *" maxlength="200">
+      <input type="text" id="editAuthor" placeholder="Автор *" maxlength="200">
+    </div>
+    <div class="form-row">
+      <select id="editAge">
+        <option value="Детская">Детская</option>
+        <option value="Подростковая">Подростковая</option>
+        <option value="Взрослая">Взрослая</option>
+      </select>
+      <select id="editOrigin">
+        <option value="Отечественная">Отечественная</option>
+        <option value="Зарубежная">Зарубежная</option>
+      </select>
+      <select id="editRating">
+        <option value="">Оценка</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+        <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+      </select>
+    </div>
+    <div class="form-row" style="margin-bottom:6px;"><strong style="font-size:.9rem;color:#334155;">Жанры:</strong></div>
+    <div class="genre-grid" id="editGenres"></div>
+    <div class="form-row" style="margin-top:12px; align-items:center;">
+      <label style="font-size:.9rem;color:#334155;font-weight:500;">Прочитано:</label>
+      <div class="range-row" style="flex:1;">
+        <input type="range" id="editProgress" min="0" max="100" value="0" step="1">
+        <span class="val" id="editProgressVal">0%</span>
+      </div>
+    </div>
+    <div class="form-row">
+      <select id="editMonth">
+        <option value="">Месяц прочтения</option>
+        <option>январь</option><option>февраль</option><option>март</option>
+        <option>апрель</option><option>май</option><option>июнь</option>
+        <option>июль</option><option>август</option><option>сентябрь</option>
+        <option>октябрь</option><option>ноябрь</option><option>декабрь</option>
+      </select>
+      <input type="number" id="editReadYear" placeholder="Год прочтения" min="1800" max="2100">
+    </div>
+    <div class="form-row">
+      <textarea id="editComment" placeholder="Комментарий"></textarea>
+    </div>
+    <div class="form-row" style="align-items:center;">
+      <input type="file" id="editCover" accept="image/*" style="display:none;">
+      <label for="editCover" class="file-label">📷 Новая обложка</label>
+      <img id="editCoverPreview" class="cover-preview" alt="Обложка">
+      <button class="secondary small" id="btnClearEditCover" type="button" style="display:none;">Убрать</button>
+    </div>
+    <div class="modal-actions">
+      <button class="secondary" id="btnCancelEdit">Отмена</button>
+      <button id="btnSaveEdit">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Библиотека Supabase (файл лежит рядом с index.html) -->
+<script src="supabase.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof supabase === 'undefined') {
+    console.error('Библиотека supabase не загрузилась. Файл supabase.js должен лежать рядом.');
+    document.getElementById('bookList').innerHTML = '<div class="status-msg" style="color:#b91c1c;">Ошибка: не загружена библиотека <b>supabase.js</b>. Положите файл рядом с books.html.</div>';
+    return;
+  }
+
+  /* ================= НАСТРОЙКИ SUPABASE ================= */
+  const SUPABASE_URL = 'https://jfzeezxoulhrpeamutpw.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_rIoFHhU_iW40EzOMamaMgQ_2JUon4pM';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  /* ================= КОНСТАНТЫ ================= */
+  const GENRES = [
+    'Фэнтези','Фантастика','Детектив','Триллер','Любовный роман',
+    'Исторический роман','Роман-путешествие','Ужасы','Мистика','Классика',
+    'Современная проза','Юмор','Постапокалипсис','Киберпанк','Стимпанк',
+    'Тёмное фэнтези','Эпическое фэнтези','Семейная сага','Нон-фикшн',
+    'Биография','Философский роман','Попаданцы','Славянское','Романтика',
+    'Рассказы','Сборник','Комикс','Манга'
+  ];
+  const MONTHS = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+
+  /* ================= СОСТОЯНИЕ ================= */
+  let books = [];
+  let sortMode = 'addedDesc';
+  let searchQuery = '';
+  let filterStatus = '';
+  let filterAge = '';
+  let filterOrigin = '';
+  let filterMonth = '';
+  let filterYear = '';
+  let filterGenres = [];
+  let editingId = null;
+  let isLoading = false;
+
+  let addCoverData = null;   // dataURL обложки при добавлении
+  let editCoverData = null;  // dataURL обложки при редактировании
+
+  /* ================= DOM ================= */
+  const $ = id => document.getElementById(id);
+  const inputTitle = $('inputTitle'), inputAuthor = $('inputAuthor'),
+        inputAge = $('inputAge'), inputOrigin = $('inputOrigin'),
+        inputRating = $('inputRating'), inputProgress = $('inputProgress'),
+        inputProgressVal = $('inputProgressVal'), inputMonth = $('inputMonth'),
+        inputReadYear = $('inputReadYear'), inputComment = $('inputComment'),
+        inputCover = $('inputCover'), coverPreview = $('coverPreview'),
+        btnClearCover = $('btnClearCover'), btnAdd = $('btnAdd'),
+        addGenresBox = $('addGenres');
+
+  const searchInput = $('searchInput'), sortSelect = $('sortSelect'),
+        filterStatusEl = $('filterStatus'), filterAgeEl = $('filterAge'),
+        filterOriginEl = $('filterOrigin'), filterMonthEl = $('filterMonth'),
+        filterYearEl = $('filterYear'), filterGenresBox = $('filterGenresBox'),
+        bookListEl = $('bookList'), btnResetFilters = $('btnResetFilters');
+
+  const editModal = $('editModal'), editTitle = $('editTitle'), editAuthor = $('editAuthor'),
+        editAge = $('editAge'), editOrigin = $('editOrigin'), editRating = $('editRating'),
+        editProgress = $('editProgress'), editProgressVal = $('editProgressVal'),
+        editMonth = $('editMonth'), editReadYear = $('editReadYear'),
+        editComment = $('editComment'), editCover = $('editCover'),
+        editCoverPreview = $('editCoverPreview'), btnClearEditCover = $('btnClearEditCover'),
+        editGenresBox = $('editGenres'), btnCancelEdit = $('btnCancelEdit'),
+        btnSaveEdit = $('btnSaveEdit');
+
+  const countRead = $('countRead'), countReading = $('countReading'), countUnread = $('countUnread');
+
+  /* ================= УТИЛИТЫ ================= */
+  function escapeHtml(text) {
+    if (text == null) return '';
+    return String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                       .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function progressClass(p) {
+    if (p >= 100) return 'read';
+    if (p > 0) return 'reading';
+    return 'unread';
+  }
+  function statusLabel(p) {
+    if (p >= 100) return 'Прочитано';
+    if (p > 0) return 'В процессе';
+    return 'Не прочитано';
+  }
+  function monthIndex(m) { return MONTHS.indexOf(m); }
+
+  /* ================= ЗАГРУЗКА ================= */
+  async function loadBooks() {
+    isLoading = true;
+    bookListEl.innerHTML = '<div class="status-msg">Загрузка…</div>';
+
+    const { data, error } = await supabaseClient
+      .from('books')
+      .select('*')
+      .order('added_at', { ascending: false });
+
+    isLoading = false;
+
+    if (error) {
+      console.error('Ошибка загрузки:', error.message);
+      bookListEl.innerHTML = `<div class="status-msg" style="color:#b91c1c;">Ошибка загрузки: ${escapeHtml(error.message)}</div>`;
+      return;
+    }
+
+    books = (data || []).map(b => ({
+      id: b.id,
+      title: b.title,
+      author: b.author,
+      genres: b.genres || [],
+      age_category: b.age_category,
+      origin: b.origin,
+      comment: b.comment || '',
+      progress: b.progress || 0,
+      read_month: b.read_month || '',
+      read_year: b.read_year,
+      rating: b.rating,
+      cover_url: b.cover_url || null,
+      addedAt: b.added_at ? new Date(b.added_at).getTime() : Date.now()
+    }));
+
+    updateCounters();
+    render();
+  }
+
+  /* ================= СЧЁТЧИК ================= */
+  function updateCounters() {
+    let read = 0, reading = 0, unread = 0;
+    for (const b of books) {
+      if (b.progress >= 100) read++;
+      else if (b.progress > 0) reading++;
+      else unread++;
+    }
+    countRead.textContent = read;
+    countReading.textContent = reading;
+    countUnread.textContent = unread;
+  }
+
+  /* ================= ЖАНРЫ-ЧЕКБОКСЫ ================= */
+  function buildGenreCheckboxes(container, selected = []) {
+    container.innerHTML = GENRES.map(g => `
+      <label>
+        <input type="checkbox" value="${escapeHtml(g)}" ${selected.includes(g) ? 'checked' : ''}>
+        ${escapeHtml(g)}
+      </label>
+    `).join('');
+  }
+  function getSelectedGenres(container) {
+    return Array.from(container.querySelectorAll('input[type=checkbox]:checked')).map(cb => cb.value);
+  }
+
+  /* ================= ФИЛЬТР ПО ЖАНРАМ ================= */
+  function buildGenreFilter() {
+    filterGenresBox.innerHTML = GENRES.map(g => `
+      <label>
+        <input type="checkbox" value="${escapeHtml(g)}">
+        ${escapeHtml(g)}
+      </label>
+    `).join('');
+    filterGenresBox.querySelectorAll('input[type=checkbox]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        filterGenres = getSelectedGenres(filterGenresBox);
+        render();
+      });
+    });
+  }
+
+  /* ================= СЖАТИЕ ОБЛОЖКИ ================= */
+  // Сжимаем изображение до 300×450, JPEG, качество 0.75. Это десятки КБ — вес сайта не раздует.
+  function resizeImage(file, maxW = 300, maxH = 450, quality = 0.75) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
+      reader.onload = e => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Неподдерживаемый формат изображения'));
+        img.onload = () => {
+          let { width, height } = img;
+          const ratio = Math.min(maxW / width, maxH / height, 1);
+          const newW = Math.round(width * ratio);
+          const newH = Math.round(height * ratio);
+          const canvas = document.createElement('canvas');
+          canvas.width = newW;
+          canvas.height = newH;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, newW, newH);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          resolve(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ================= РЕНДЕР ================= */
+  function render() {
+    if (isLoading) return;
+
+    let list = books.slice();
+
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(b =>
+        (b.title || '').toLowerCase().includes(q) ||
+        (b.author || '').toLowerCase().includes(q) ||
+        (b.comment || '').toLowerCase().includes(q) ||
+        (b.genres || []).some(g => g.toLowerCase().includes(q))
+      );
+    }
+    if (filterStatus) {
+      list = list.filter(b => progressClass(b.progress) === filterStatus);
+    }
+    if (filterAge) list = list.filter(b => b.age_category === filterAge);
+    if (filterOrigin) list = list.filter(b => b.origin === filterOrigin);
+    if (filterMonth) list = list.filter(b => b.read_month === filterMonth);
+    if (filterYear) list = list.filter(b => String(b.read_year || '') === String(filterYear));
+    if (filterGenres.length > 0) {
+      list = list.filter(b => (b.genres || []).some(g => filterGenres.includes(g)));
+    }
+
+    list.sort((a, b) => {
+      switch (sortMode) {
+        case 'titleAsc':       return (a.title || '').localeCompare(b.title || '', 'ru');
+        case 'titleDesc':      return (b.title || '').localeCompare(a.title || '', 'ru');
+        case 'authorAsc':      return (a.author || '').localeCompare(b.author || '', 'ru');
+        case 'authorDesc':     return (b.author || '').localeCompare(a.author || '', 'ru');
+        case 'ratingDesc':     return (b.rating ?? 0) - (a.rating ?? 0);
+        case 'ratingAsc':      return (a.rating ?? 0) - (b.rating ?? 0);
+        case 'progressDesc':   return (b.progress ?? 0) - (a.progress ?? 0);
+        case 'progressAsc':    return (a.progress ?? 0) - (b.progress ?? 0);
+        case 'readMonthDesc':  return ((b.read_year || 0) * 12 + monthIndex(b.read_month)) - ((a.read_year || 0) * 12 + monthIndex(a.read_month));
+        case 'readMonthAsc':   return ((a.read_year || 0) * 12 + monthIndex(a.read_month)) - ((b.read_year || 0) * 12 + monthIndex(b.read_month));
+        case 'addedAsc':       return a.addedAt - b.addedAt;
+        case 'addedDesc':
+        default:               return b.addedAt - a.addedAt;
+      }
+    });
+
+    if (list.length === 0) {
+      bookListEl.innerHTML = '<div class="empty">Ничего не найдено. Добавьте книгу или измените фильтры.</div>';
+      return;
+    }
+
+    bookListEl.innerHTML = list.map(b => {
+      const st = progressClass(b.progress);
+      const genres = (b.genres || []).map(g => `<span class="badge genre">${escapeHtml(g)}</span>`).join('');
+      const ageBadge = b.age_category ? `<span class="badge age">${escapeHtml(b.age_category)}</span>` : '';
+      const originBadge = b.origin
+        ? `<span class="badge ${b.origin === 'Отечественная' ? 'origin-domestic' : 'origin-foreign'}">${escapeHtml(b.origin)}</span>`
+        : '';
+      const monthBadge = (b.read_month || b.read_year)
+        ? `<span class="badge month">Прочитано: ${escapeHtml(b.read_month || '—')} ${b.read_year || ''}</span>`
+        : '';
+      const rating = b.rating != null ? `★ ${b.rating}/10` : '—';
+      const progressWidth = Math.max(0, Math.min(100, b.progress || 0));
+
+      return `
+        <div class="book-card status-${st}" data-id="${b.id}">
+          ${b.cover_url
+            ? `<img class="book-cover" src="${b.cover_url}" alt="Обложка">`
+            : `<div class="book-cover" style="display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.7rem;">Нет<br>обложки</div>`}
+          <div class="book-main">
+            <div class="book-title">${escapeHtml(b.title)}</div>
+            <div class="book-author">${escapeHtml(b.author)}</div>
+            <div class="badges">${ageBadge}${originBadge}${monthBadge}${genres}</div>
+            <div class="progress-wrap">
+              <div class="progress-bar">
+                <div class="progress-fill ${progressWidth >= 100 ? 'done' : ''}" style="width:${progressWidth}%"></div>
+              </div>
+              <div class="progress-label">${statusLabel(b.progress)} — ${progressWidth}%</div>
+            </div>
+            <div class="movie-rating book-rating" style="margin-top:6px;">${rating}</div>
+            ${b.comment ? `<div class="movie-note" style="font-size:.9rem;color:#334155;background:#f8fafc;padding:8px 12px;border-radius:8px;margin-top:8px;white-space:pre-wrap;">${escapeHtml(b.comment)}</div>` : ''}
+          </div>
+          <div class="book-actions">
+            <button class="secondary small btn-edit" data-id="${b.id}">Изменить</button>
+            <button class="danger small btn-delete" data-id="${b.id}">Удалить</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    bookListEl.querySelectorAll('.btn-delete').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = Number(btn.dataset.id);
+        if (!confirm('Удалить эту книгу?')) return;
+        btn.disabled = true;
+        const { error } = await supabaseClient.from('books').delete().eq('id', id);
+        if (error) { alert('Ошибка удаления: ' + error.message); btn.disabled = false; return; }
+        await loadBooks();
+      });
+    });
+    bookListEl.querySelectorAll('.btn-edit').forEach(btn => {
+      btn.addEventListener('click', () => openEdit(Number(btn.dataset.id)));
+    });
+  }
+
+  /* ================= ОБЛОЖКА: превью и сброс ================= */
+  inputCover.addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      addCoverData = await resizeImage(file);
+      coverPreview.src = addCoverData;
+      coverPreview.style.display = 'block';
+      btnClearCover.style.display = 'inline-block';
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+  btnClearCover.addEventListener('click', () => {
+    addCoverData = null;
+    inputCover.value = '';
+    coverPreview.src = '';
+    coverPreview.style.display = 'none';
+    btnClearCover.style.display = 'none';
+  });
+
+  editCover.addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      editCoverData = await resizeImage(file);
+      editCoverPreview.src = editCoverData;
+      editCoverPreview.style.display = 'block';
+      btnClearEditCover.style.display = 'inline-block';
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+  btnClearEditCover.addEventListener('click', () => {
+    editCoverData = null;
+    editCover.value = '';
+    editCoverPreview.src = '';
+    editCoverPreview.style.display = 'none';
+    btnClearEditCover.style.display = 'none';
+  });
+
+  /* ================= ПОЛЗУНКИ ================= */
+  inputProgress.addEventListener('input', () => {
+    inputProgressVal.textContent = inputProgress.value + '%';
+  });
+  editProgress.addEventListener('input', () => {
+    editProgressVal.textContent = editProgress.value + '%';
+  });
+
+  /* ================= ДОБАВЛЕНИЕ ================= */
+  btnAdd.addEventListener('click', async () => {
+    const title = inputTitle.value.trim();
+    const author = inputAuthor.value.trim();
+    if (!title) { alert('Введите название.'); return; }
+    if (!author) { alert('Введите автора.'); return; }
+
+    const yearRaw = inputReadYear.value.trim();
+    let readYear = yearRaw ? Number(yearRaw) : null;
+    if (readYear !== null && (!Number.isInteger(readYear) || readYear < 1800 || readYear > 2100)) {
+      alert('Год прочтения должен быть от 1800 до 2100.'); return;
+    }
+
+    btnAdd.disabled = true;
+    btnAdd.textContent = 'Добавление…';
+
+    const { error } = await supabaseClient.from('books').insert([{
+      title,
+      author,
+      genres: getSelectedGenres(addGenresBox),
+      age_category: inputAge.value,
+      origin: inputOrigin.value,
+      comment: inputComment.value.trim(),
+      progress: Number(inputProgress.value),
+      read_month: inputMonth.value || null,
+      read_year: readYear,
+      rating: inputRating.value ? Number(inputRating.value) : null,
+      cover_url: addCoverData
+    }]);
+
+    btnAdd.disabled = false;
+    btnAdd.textContent = 'Добавить книгу';
+
+    if (error) { alert('Ошибка добавления: ' + error.message); return; }
+
+    // сброс формы
+    inputTitle.value = '';
+    inputAuthor.value = '';
+    inputRating.value = '';
+    inputProgress.value = 0;
+    inputProgressVal.textContent = '0%';
+    inputMonth.value = '';
+    inputReadYear.value = '';
+    inputComment.value = '';
+    addCoverData = null;
+    inputCover.value = '';
+    coverPreview.src = '';
+    coverPreview.style.display = 'none';
+    btnClearCover.style.display = 'none';
+    buildGenreCheckboxes(addGenresBox);
+
+    await loadBooks();
+  });
+
+  /* ================= РЕДАКТИРОВАНИЕ ================= */
+  function openEdit(id) {
+    const b = books.find(x => x.id === id);
+    if (!b) return;
+    editingId = id;
+    editTitle.value = b.title || '';
+    editAuthor.value = b.author || '';
+    editAge.value = b.age_category || 'Взрослая';
+    editOrigin.value = b.origin || 'Отечественная';
+    editRating.value = b.rating ?? '';
+    editProgress.value = b.progress ?? 0;
+    editProgressVal.textContent = (b.progress ?? 0) + '%';
+    editMonth.value = b.read_month || '';
+    editReadYear.value = b.read_year ?? '';
+    editComment.value = b.comment || '';
+    buildGenreCheckboxes(editGenresBox, b.genres || []);
+    editCoverData = null;
+    editCover.value = '';
+    if (b.cover_url) {
+      editCoverPreview.src = b.cover_url;
+      editCoverPreview.style.display = 'block';
+      btnClearEditCover.style.display = 'inline-block';
+      editCoverData = b.cover_url; // сохраняем текущую, если новую не загрузят
+    } else {
+      editCoverPreview.src = '';
+      editCoverPreview.style.display = 'none';
+      btnClearEditCover.style.display = 'none';
+    }
+    editModal.classList.add('open');
+  }
+  function closeEdit() { editModal.classList.remove('open'); editingId = null; editCoverData = null; }
+  btnCancelEdit.addEventListener('click', closeEdit);
+  editModal.addEventListener('click', e => { if (e.target === editModal) closeEdit(); });
+
+  btnSaveEdit.addEventListener('click', async () => {
+    if (editingId == null) return;
+    const title = editTitle.value.trim();
+    const author = editAuthor.value.trim();
+    if (!title) { alert('Введите название.'); return; }
+    if (!author) { alert('Введите автора.'); return; }
+
+    const yearRaw = editReadYear.value.trim();
+    let readYear = yearRaw ? Number(yearRaw) : null;
+    if (readYear !== null && (!Number.isInteger(readYear) || readYear < 1800 || readYear > 2100)) {
+      alert('Год прочтения должен быть от 1800 до 2100.'); return;
+    }
+
+    btnSaveEdit.disabled = true;
+    btnSaveEdit.textContent = 'Сохранение…';
+
+    const current = books.find(x => x.id === editingId);
+    const finalCover = editCoverData !== null ? editCoverData : (current ? current.cover_url : null);
+
+    const { error } = await supabaseClient.from('books').update({
+      title,
+      author,
+      genres: getSelectedGenres(editGenresBox),
+      age_category: editAge.value,
+      origin: editOrigin.value,
+      comment: editComment.value.trim(),
+      progress: Number(editProgress.value),
+      read_month: editMonth.value || null,
+      read_year: readYear,
+      rating: editRating.value ? Number(editRating.value) : null,
+      cover_url: finalCover
+    }).eq('id', editingId);
+
+    btnSaveEdit.disabled = false;
+    btnSaveEdit.textContent = 'Сохранить';
+
+    if (error) { alert('Ошибка сохранения: ' + error.message); return; }
+
+    closeEdit();
+    await loadBooks();
+  });
+
+  /* ================= ФИЛЬТРЫ ================= */
+  sortSelect.addEventListener('change', e => { sortMode = e.target.value; render(); });
+  searchInput.addEventListener('input', e => { searchQuery = e.target.value; render(); });
+  filterStatusEl.addEventListener('change', e => { filterStatus = e.target.value; render(); });
+  filterAgeEl.addEventListener('change', e => { filterAge = e.target.value; render(); });
+  filterOriginEl.addEventListener('change', e => { filterOrigin = e.target.value; render(); });
+  filterMonthEl.addEventListener('change', e => { filterMonth = e.target.value; render(); });
+  filterYearEl.addEventListener('input', e => { filterYear = e.target.value.trim(); render(); });
+
+  btnResetFilters.addEventListener('click', () => {
+    sortMode = 'addedDesc';
+    searchQuery = '';
+    filterStatus = '';
+    filterAge = '';
+    filterOrigin = '';
+    filterMonth = '';
+    filterYear = '';
+    filterGenres = [];
+
+    sortSelect.value = 'addedDesc';
+    searchInput.value = '';
+    filterStatusEl.value = '';
+    filterAgeEl.value = '';
+    filterOriginEl.value = '';
+    filterMonthEl.value = '';
+    filterYearEl.value = '';
+    filterGenresBox.querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = false);
+
+    render();
+  });
+
+  /* ================= СТАРТ ================= */
+  buildGenreCheckboxes(addGenresBox);
+  buildGenreFilter();
+  loadBooks();
+});
+</script>
+</body>
+</html>
