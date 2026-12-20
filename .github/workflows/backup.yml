@@ -28,12 +28,10 @@ jobs:
 
       - name: Backup data
         run: supabase db dump --remote="${{ secrets.SUPABASE_DB_URL }}" -f data.sql --data-only --use-copy -x "storage.buckets_vectors" -x "storage.vector_indexes"
-
-      - name: Sync with remote
-        run: git pull --rebase origin main
         
       - name: Commit backup files
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Supabase backup [skip ci]"
           file_pattern: "roles.sql schema.sql data.sql"
+          push_options: '--force'
