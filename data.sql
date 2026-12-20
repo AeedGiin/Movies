@@ -4,7 +4,7 @@ SET session_replication_role = replica;
 -- PostgreSQL database dump
 --
 
--- \restrict 6KTdFwwhSDtnfkC3bQPqIdLeX8TF9yZKvZLXzB2JvuFt8bcZBGQ4jTuA6m51xPO
+-- \restrict Ih7G7KL4aBlQs22qqdOvwyKu5pDBbclv6IWE7LSPRjseyhLb5fFcLGjwhFuoH6x
 
 -- Dumped from database version 17.12
 -- Dumped by pg_dump version 17.12
@@ -226,6 +226,14 @@ COPY "auth"."webauthn_challenges" ("id", "user_id", "challenge_type", "session_d
 --
 
 COPY "auth"."webauthn_credentials" ("id", "user_id", "credential_id", "public_key", "attestation_type", "aaguid", "sign_count", "transports", "backup_eligible", "backed_up", "friendly_name", "created_at", "updated_at", "last_used_at") FROM stdin;
+\.
+
+
+--
+-- Data for Name: books; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY "public"."books" ("id", "title", "author", "genres", "age_category", "origin", "comment", "progress", "read_month", "read_year", "rating", "cover_url", "added_at") FROM stdin;
 \.
 
 
@@ -581,6 +589,13 @@ SELECT pg_catalog.setval('"auth"."refresh_tokens_id_seq"', 1, false);
 
 
 --
+-- Name: books_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('"public"."books_id_seq"', 1, false);
+
+
+--
 -- Name: movies_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
@@ -591,6 +606,6 @@ SELECT pg_catalog.setval('"public"."movies_id_seq"', 285, true);
 -- PostgreSQL database dump complete
 --
 
--- \unrestrict 6KTdFwwhSDtnfkC3bQPqIdLeX8TF9yZKvZLXzB2JvuFt8bcZBGQ4jTuA6m51xPO
+-- \unrestrict Ih7G7KL4aBlQs22qqdOvwyKu5pDBbclv6IWE7LSPRjseyhLb5fFcLGjwhFuoH6x
 
 RESET ALL;
