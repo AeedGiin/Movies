@@ -474,13 +474,21 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ================= ЖАНРЫ-ЧЕКБОКСЫ ================= */
-  function buildGenreCheckboxes(container, selected = []) {
-    container.innerHTML = GENRES.map(g => `
-      <label>
-        <input type="checkbox" value="${escapeHtml(g)}" ${selected.includes(g) ? 'checked' : ''}>
-        ${escapeHtml(g)}
-      </label>
-    `).join('');
+    function buildGenreCheckboxes(container, selected = []) {
+    // Явно очищаем контейнер — на iOS Safari innerHTML иногда сохраняет состояние чекбоксов
+    container.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    GENRES.forEach(g => {
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = g;
+      cb.checked = selected.includes(g); // явно устанавливаем true/false
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(' ' + g));
+      frag.appendChild(label);
+    });
+    container.appendChild(frag);
   }
   function getSelectedGenres(container) {
     return Array.from(container.querySelectorAll('input[type=checkbox]:checked')).map(cb => cb.value);
